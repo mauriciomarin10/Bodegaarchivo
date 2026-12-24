@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bodega de archivo</title>
+<meta name="claude:search" content="Bodega de archivo virtual con ocho estantes para registrar cajas, carpetas y expedientes y encontrar su ubicación. Inventario de archivo físico.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6e9e6;--card:#fff;--ink:#1d2a2b;--mute:#5d6b6b;--steel:#3f5a5c;--box:#c99a62;--boxink:#2b1c0c;--line:#c3cbc8;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b1c;--card:#1e2829;--ink:#e8eeec;--mute:#9aaaa8;--steel:#7ea0a1;--line:#37474a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141b1c;--card:#1e2829;--ink:#e8eeec;--mute:#9aaaa8;--steel:#7ea0a1;--line:#37474a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Barlow,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:16px}h1{margin:0 0 4px;font-size:28px}h2,h3{margin:18px 0 8px}
+p{margin:4px 0;color:var(--mute)}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px;min-width:0}
+button{cursor:pointer}button.p{background:var(--steel);color:var(--bg);border-color:var(--steel);font-weight:700}
+#q{width:100%;margin-top:10px}
+.racks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+@media(max-width:520px){.racks{grid-template-columns:repeat(2,1fr)}}
+.rack{text-align:left;padding:8px}.rack[aria-pressed=true]{outline:3px solid var(--steel)}
+.mini{display:grid;gap:2px;margin-top:6px;border-inline:4px solid var(--steel);padding:0 3px}
+.mini i{height:8px;border-bottom:2px solid var(--steel)}.mini i.on{background:var(--box)}
+.big{display:grid;gap:0 6px;border-inline:8px solid var(--steel);padding:0 6px}
+.slot{border:0;border-bottom:6px solid var(--steel);border-radius:0;background:transparent;min-height:62px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-end;justify-content:center;padding:4px 2px 0}
+.slot[aria-pressed=true]{background:var(--card)}.slot small{width:100%;color:var(--mute);font-size:11px}
+.bx{background:var(--box);color:var(--boxink);font-size:11px;font-weight:700;padding:8px 4px 5px;border-top:4px solid #a97c47;max-width:100%;overflow:hidden}
+.card{background:var(--card);border-radius:6px;padding:12px;margin:8px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.row input{flex:1 1 130px}
+details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:500}
+.bx.AZ{background:#2f5d8a;color:#fff;border-color:#1f4263}.bx.Tomo{background:#7c2f36;color:#fff;border-color:#561f25}
+.bx.AZ,.bx.Tomo{writing-mode:vertical-rl;transform:rotate(180deg);width:24px;height:96px;padding:6px 3px;line-height:18px;border-top-width:0;border-bottom-style:solid;border-bottom-width:4px;white-space:nowrap;text-overflow:ellipsis;text-align:center}
+.slot{align-items:flex-end}
+.bx.out{outline:3px dashed #e0a100}.ok,.pr b{font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;background:#2e7d4f;color:#fff}.pr{border-left:4px solid #e0a100;padding:4px 8px;margin:4px 0}.pr b{background:#e0a100;color:#221800}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kp .card{margin:0}.kp b{display:block;font-size:30px}.br{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;margin:4px 0}.br i{height:12px;background:var(--steel)}
+#ver{position:fixed;inset:0;background:var(--bg);z-index:9;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 16px}#ver[hidden]{display:none}#ver canvas{display:block;max-width:100%;margin:auto;background:#fff}.meta{font-size:13px}
+nav button[aria-pressed=true]{background:var(--steel);color:var(--bg);font-weight:700}.baja{font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;background:#9b2c2c;color:#fff}
+li{margin:4px 0;overflow-wrap:anywhere}li button,.x{padding:2px 8px;font-size:13px}
+</style></head><body><div id="ver" hidden><div class="row"><button id="vx">Cerrar</button><button id="va">Anterior</button><button id="vs">Siguiente</button><span id="vn" role="status"></span></div><canvas id="vc"></canvas></div><main>
+<h1>Bodega de archivo</h1><p id="st">Cargando inventario…</p>
+<p><a href="consulta.html" target="_self">Ir a la consulta</a></p>
+<nav class="row"><button id="tg" aria-pressed="true">Gestión</button><button id="tc" aria-pressed="false">Consulta</button></nav>
+<div id="cs" hidden><input id="cq" type="search" placeholder="Número o nombre del expediente" aria-label="Consultar expediente" style="width:100%"><div id="cr"></div></div><div id="g">
+<input id="q" type="search" placeholder="Buscar expediente, carpeta o caja" aria-label="Buscar">
+<div id="res"></div><div class="racks" id="racks"></div>
+<h2 id="tit"></h2><div class="big" id="big"></div><div id="panel"></div>
+<h2>Tablero</h2><div id="dash"></div><p><button class="p" id="xl">Descargar Excel</button> <label>Importar Excel: <input type="file" id="im" accept=".xlsx"></label> <span id="xm" role="status"></span></p></div>
+</main><script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="supa.js"></script>
+<script>
+const $=id=>document.getElementById(id),E=[1,2,3,4,5,6,7,8],dim=e=>e==7?[3,7]:[2,5];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let cajas={},db=null,ready=false,est=1,sel=null,arm='',open=new Set();
+let loan='';
+const nm=v=>v.n??v;
+const info=p=>p?`en préstamo ${p.dep} ${p.nom} ${p.doc}`:'';
+function estado(p,r){if(p)return `<div class="pr"><b>En préstamo</b> Dependencia: ${esc(p.dep)}<br>Solicitante: ${esc(p.nom)}, documento ${esc(p.doc)}${p.tel?', contacto '+esc(p.tel):''}<br>Desde ${esc(p.f)} <button class="x" data-back="${r}">Registrar devolución</button></div>`;
+if(loan!=r)return `<span class="ok">Archivado</span> <button class="x" data-loan="${r}">Prestar</button>`;
+return `<form class="row" data-add="loan" data-ref="${r}"><input name="dep" required placeholder="Dependencia"><input name="nom" required placeholder="Nombre del solicitante"><input name="doc" required placeholder="Documento o código"><input name="tel" placeholder="Teléfono o correo"><input name="f" type="date" required aria-label="Fecha de préstamo" value="${new Date().toLocaleDateString('en-CA')}"><button class="p">Guardar préstamo</button><button type="button" data-loan="no">Cancelar</button></form>`}
+function lend(r,p){const[id,i,j]=r.split(':'),b=copy(id);let o=b;if(i!=null){o=b.k[i].x[j];if(typeof o=='string')o=b.k[i].x[j]={n:o}}if(p)o.p=p;else delete o.p;loan='';save(id,b)}
+const code=b=>`E${b.e}-C${b.c}-F${b.f}`;
+const list=()=>Object.entries(cajas);
+const at=(e,c,f)=>list().filter(([,b])=>b.e==e&&(!c||b.c==c&&b.f==f)).sort((a,b)=>(a[1].o||0)-(b[1].o||0));
+let ren='';
+const meta=o=>[o.fi&&'Inicio: '+o.fi,o.ff&&'Final: '+o.ff,o.fo&&'Folios: '+o.fo].filter(Boolean).join(' · ');
+function datos(r){const[id,i]=r.split(':'),o=i==null?cajas[id]:cajas[id].k[i];
+if(ren!='m'+r)return `<div class="row meta"><span>${esc(meta(o)||'Sin fechas ni folios')}</span><button class="x" data-ren="m${r}">Editar fechas y folios</button></div>`;
+return `<form class="row" data-add="meta" data-ref="${r}"><label>Fecha inicio <input type="date" name="fi" value="${esc(o.fi||'')}"></label><label>Fecha final <input type="date" name="ff" value="${esc(o.ff||'')}"></label><label>N.º de folios <input type="number" name="fo" min="0" step="1" value="${esc(o.fo||'')}"></label><button class="p">Guardar</button><button type="button" data-ren="no">Cancelar</button></form>`}
+function soportes(v,r){return `<div class="meta">${(v.s||[]).map((a,n)=>`<div class="row"><span>${esc(a.name)}</span><button class="x" data-see="${r}:${n}">Ver</button><button class="x" data-qs="${r}:${n}">${arm=='s'+r+':'+n?'Confirmar':'Quitar PDF'}</button></div>`).join('')}<label>Cargar soporte PDF: <input type="file" accept="application/pdf" data-up="${r}"></label></div>`}
+let assets=null;
+const idb=(modo,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('bodega-pdf',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('f',modo),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)}});
+const aviso=t=>$('st').textContent=t;
+async function subir(input){const file=input.files[0];if(!file||!ready)return;const[id,i,j]=input.dataset.up.split(':'),nom=nm(cajas[id].k[i].x[j]);
+if(file.type!='application/pdf'&&!/\.pdf$/i.test(file.name))return alerta(input,'Solo se admiten archivos PDF.');
+if(file.size>32*1024*1024)return alerta(input,'El PDF supera los 32 MB.');
+alerta(input,'Cargando…');try{let aid;const blob=new Blob([file],{type:'application/pdf'});
+if(assets)aid=(await assets.upload(blob)).id;else if(!window.claude){aid='idb:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await idb('readwrite',s=>s.put(blob,aid))}else return alerta(input,'La carga de archivos no está disponible en esta vista.');
+const b=copy(id);let o=b.k[i]&&b.k[i].x[j];if(o==null||nm(o)!=nom)return alerta(input,'El expediente cambió. Intenta de nuevo.');
+if(typeof o=='string')o=b.k[i].x[j]={n:o};(o.s??=[]).push({id:aid,name:file.name});save(id,b,true)}
+catch(e){alerta(input,'No se pudo cargar el PDF. Intenta de nuevo.')}}
+const alerta=(el,t)=>{el.closest('label').firstChild.textContent=t+' '};
+let doc=null,pag=1,turno=0;
+async function pintar(){const t=++turno,pg=await doc.getPage(pag);if(t!=turno)return;const base=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(900,innerWidth-16)/base.width*(devicePixelRatio||1)}),c=$('vc');c.width=vp.width;c.height=vp.height;$('vn').textContent=`Página ${pag} de ${doc.numPages}`;try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){}}
+async function ver(a){$('ver').hidden=false;$('vc').width=0;$('vn').textContent='Abriendo…';doc=null;const t=++turno;
+try{const src=a.id.startsWith('idb:')?{data:await(await idb('readonly',s=>s.get(a.id))).arrayBuffer()}:{url:await SB.url(a.id)};const d=await pdfjsLib.getDocument({...src,isEvalSupported:false}).promise;if(t!=turno)return;doc=d;pag=1;await pintar()}
+catch(e){$('vn').textContent='No se pudo abrir el PDF en esta vista o en este equipo.'}}
+$('vx').onclick=()=>{$('ver').hidden=true;doc=null;turno++};
+$('va').onclick=()=>{if(doc&&pag>1){pag--;pintar()}};
+$('vs').onclick=()=>{if(doc&&pag<doc.numPages){pag++;pintar()}};
+document.addEventListener('change',ev=>{if(ev.target.dataset.up)subir(ev.target)});
+function tools(r){const[id,i]=r.split(':'),b=cajas[id],act=i==null?b.n:b.k[i].n;
+if(ren==r)return `<form class="row" data-add="ren" data-ref="${r}"><input required aria-label="Nuevo nombre" value="${esc(act)}"><button class="p">Guardar nombre</button><button type="button" data-ren="no">Cancelar</button></form>`;
+return `<div class="row"><button class="x" data-ren="${r}">Cambiar nombre</button><button class="x" data-pos="ini" data-ref="${r}">Mover al principio</button><button class="x" data-pos="fin" data-ref="${r}">Mover al final</button></div>`}
+function mover(r,fin){const[id,i]=r.split(':'),b=copy(id);if(i==null){b.c=fin?dim(b.e)[0]:1;b.o=fin?Date.now():-Date.now();sel=b.c+','+b.f}else{const[k]=b.k.splice(i,1);fin?b.k.push(k):b.k.unshift(k);open.clear()}save(id,b,true)}
+function racks(){$('racks').innerHTML=E.map(e=>{const[c,f]=dim(e);let m='';for(let y=1;y<=f;y++)for(let x=1;x<=c;x++)m+=`<i class="${at(e,x,y).length?'on':''}"></i>`;
+return `<button class="rack" data-est="${e}" aria-pressed="${e==est}"><b>Estante ${e}</b><div class="mini" style="grid-template-columns:repeat(${c},1fr)">${m}</div><p>${at(e).length} unidades</p></button>`}).join('')}
+function big(){const[c,f]=dim(est);$('tit').textContent=`Estante ${est}: ${c} columnas y ${f} filas`;let h='';
+for(let y=1;y<=f;y++)for(let x=1;x<=c;x++){const bs=at(est,x,y);h+=`<button class="slot" data-slot="${x},${y}" aria-pressed="${sel==x+','+y}"><small>Col ${x}, fila ${y}</small>${bs.map(([,b])=>`<span class="bx ${esc(b.t||'Caja')}${b.p?' out':''}">${b.t?esc(b.t)+' ':''}${esc(b.n)}</span>`).join('')}</button>`}
+$('big').style.gridTemplateColumns=`repeat(${c},1fr)`;$('big').innerHTML=h}
+const del=(k,t)=>`<button class="x" data-del="${k}">${arm==k?'Confirmar':t}</button>`;
+function panel(){if(!sel){$('panel').innerHTML='<p>Toca un espacio del estante para ver o agregar cajas, AZ o tomos.</p>';return}
+const[x,y]=sel.split(',');
+let h=`<h3>${code({e:est,c:x,f:y})}</h3><form class="row" data-add="caja"><select aria-label="Tipo"><option>Caja</option><option>AZ</option><option>Tomo</option></select><input required placeholder="Nombre o número"><button class="p">Agregar</button></form>`;
+for(const[id,b]of at(est,x,y)){h+=`<div class="card"><h3>${esc(b.t||'Caja')} ${esc(b.n)}</h3>${b.t?estado(b.p,id):''}${datos(id)}${tools(id)}`;
+b.k.forEach((k,i)=>{const key=id+':'+i;h+=`<details data-key="${key}" ${open.has(key)?'open':''}><summary>${esc(k.t?k.t+' ':'')}${esc(k.n)} (${k.x.length} expedientes)</summary>${datos(key)}<ul>${k.x.map((v,j)=>`<li>${esc(nm(v))} ${del(key+':'+j,'Quitar')} ${fisico(v,key+':'+j)}${soportes(v,key+':'+j)}</li>`).join('')}</ul><form class="row" data-add="exp" data-ref="${key}"><input required placeholder="Número o nombre del expediente"><button>Agregar expediente</button></form>${b.t?'':tools(key)+del(key,'Eliminar')}</details>`});
+if(!b.t)h+=`<form class="row" data-add="carp" data-ref="${id}"><select aria-label="Tipo"><option>Carpeta</option><option>AZ</option><option>Tomo</option></select><input required placeholder="Nombre o número"><button>Agregar a la caja</button></form>`;
+h+=`<div class="row"><select aria-label="Mover" data-move="${id}"><option value="">Mover a…</option>${E.map(e=>{const[c,f]=dim(e);let o='';for(let a=1;a<=c;a++)for(let r=1;r<=f;r++)o+=`<option value="${e},${a},${r}">${code({e,c:a,f:r})}</option>`;return o}).join('')}</select>${del(id,'Eliminar '+esc(b.t||'Caja'))}</div></div>`}
+$('panel').innerHTML=h}
+function search(){const q=$('q').value.trim().toLowerCase();if(!q){$('res').innerHTML='';return}
+const out=[];const hit=s=>s.toLowerCase().includes(q);
+for(const[id,b]of list()){const add=(t,k)=>out.push(`<button class="card" data-go="${id}" data-k="${k??''}"><b>${code(b)}</b>: ${esc(t)}</button>`);
+const T=b.t||'Caja';if(hit(T+' '+b.n+' '+info(b.p)))add(T+' '+b.n+(b.p?' (en préstamo)':''));b.k.forEach((k,i)=>{const K=(k.t?k.t+' ':b.t?'':'Carpeta ')+k.n;if(hit(K))add(`${K}, ${T} ${b.n}`,i);k.x.forEach(v=>{if(hit(nm(v)+' '+info(v.p)))add(`${nm(v)}${v.p?' (en préstamo)':''}, ${K}, ${T} ${b.n}`,i)})})}
+$('res').innerHTML=out.slice(0,30).join('')||'<p>Sin resultados. Revisa el número o el nombre.</p>'}
+function fisico(v,r){if(v.el)return `<span class="baja">Soporte físico eliminado ${esc(v.el)}</span> <button class="x" data-rest="${r}">Restaurar</button>`;return estado(v.p,r)+(v.p?'':` <button class="x" data-baja="${r}">${arm=='b'+r?'Confirmar eliminación':'Eliminar soporte físico'}</button>`)}
+function baja(r,on){const[id,i,j]=r.split(':'),b=copy(id);let o=b.k[i].x[j];if(typeof o=='string')o=b.k[i].x[j]={n:o};if(on)o.el=new Date().toLocaleDateString('en-CA');else delete o.el;save(id,b)}
+function consulta(){const q=$('cq').value.trim().toLowerCase();if(!q){$('cr').innerHTML='<p>Escribe el número o nombre del expediente.</p>';return}
+const out=[],vivos=new Set();
+for(const[id,b]of list())b.k.forEach((k,i)=>k.x.forEach((v,j)=>{const n=String(nm(v));vivos.add(n);if(!n.toLowerCase().includes(q))return;
+out.push(`<div class="card"><h3>${esc(n)}</h3><p><b>${code(b)}</b>: estante ${b.e}, columna ${b.c}, fila ${b.f}</p><p>${esc(b.t||'Caja')} ${esc(b.n)}, ${esc(k.t||'')} ${esc(k.n)}</p>${v.el?`<span class="baja">Soporte físico eliminado el ${esc(v.el)}</span>`:v.p||b.p?`<div class="pr"><b>En préstamo</b> ${esc((v.p||b.p).dep)}, desde ${esc((v.p||b.p).f)}</div>`:'<span class="ok">Activo</span>'}<div class="row">${(v.s||[]).map((a,x)=>`<button data-see="${id}:${i}:${j}:${x}">Ver ${esc(a.name)}</button>`).join('')||'<span class="meta">Sin archivo digital</span>'}</div></div>`)}));
+Object.values(logs).forEach(d=>d.ev.forEach(e=>{const n=String(e.n);if(e.a=='Eliminado'&&e.t=='Expediente'&&!vivos.has(n)&&n.toLowerCase().includes(q)){vivos.add(n);out.push(`<div class="card"><h3>${esc(n)}</h3><p>Última ubicación: ${esc(e.u)}, ${esc(e.c)}</p><span class="baja">Registro eliminado del inventario</span></div>`)}}));
+$('cr').innerHTML=out.slice(0,30).join('')||'<p>No se encontró ningún expediente.</p>'}
+function vista(c){$('cs').hidden=!c;$('g').hidden=c;$('tc').setAttribute('aria-pressed',c);$('tg').setAttribute('aria-pressed',!c);consulta()}
+$('tc').onclick=()=>{location.hash='consulta';vista(true)};$('tg').onclick=()=>{location.hash='gestion';vista(false)};
+$('cq').oninput=consulta;addEventListener('hashchange',()=>vista(location.hash=='#consulta'));
+function draw(){consulta();dash();racks();big();panel();search();
+const all=list();let c=0,x=0;all.forEach(([,b])=>b.k.forEach(k=>{c++;x+=k.x.length}));
+if(ready)$('st').textContent=`${all.length} unidades, ${c} secciones, ${x} expedientes, ${all.reduce((s,[,b])=>s+(b.p?1:0)+b.k.reduce((t,k)=>t+k.x.filter(v=>v.p).length,0),0)} en préstamo. ${db?'Guardado en la nube.':'Guardado solo en este navegador.'}`}
+async function save(id,b,mudo){if(!mudo)registrar(cajas[id],b);if(b)cajas[id]=b;else delete cajas[id];draw();
+try{if(db){const d=db.doc('cajas/'+id);await(b?d.set(b):d.delete())}else localStorage.setItem('bodega',JSON.stringify(cajas))}
+catch(e){$('st').textContent='No se pudo guardar el último cambio. Revisa tu conexión o permisos y recarga.'}}
+const copy=id=>JSON.parse(JSON.stringify(cajas[id]));
+document.addEventListener('submit',ev=>{ev.preventDefault();if(!ready)return;const f=ev.target,v=f.querySelector('input').value.trim(),t=f.dataset.add;
+if(t=='meta'){const[id,i]=f.dataset.ref.split(':'),b=copy(id),d=Object.fromEntries(new FormData(f));if(d.fi&&d.ff&&d.ff<d.fi)return aviso('La fecha final no puede ser anterior a la de inicio.');Object.assign(i==null?b:b.k[i],d);ren='';return save(id,b,true)}
+if(!v)return;
+if(t=='ren'){const[id,i]=f.dataset.ref.split(':'),b=copy(id);if(i==null)b.n=v;else b.k[i].n=v;ren='';return save(id,b,true)}
+if(t=='loan')return lend(f.dataset.ref,Object.fromEntries(new FormData(f)));
+const s=f.querySelector('select'),tp=s?s.value:'';
+if(t=='caja'){const[c,r]=sel.split(','),nid=Date.now().toString(36)+Math.random().toString(36).slice(2,6),u={e:est,c:+c,f:+r,n:v,k:[],o:Date.now()};if(tp!='Caja'){u.t=tp;u.k=[{n:'Documentos',x:[]}];open.add(nid+':0')}return save(nid,u)}
+const[id,i]=f.dataset.ref.split(':'),b=copy(id);if(t=='carp'){b.k.push({n:v,t:tp,x:[]});open.add(id+':'+(b.k.length-1))}else b.k[i].x.push(v);save(id,b)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+if(d.est){est=+d.est;sel=null;draw()}
+else if(d.slot){sel=d.slot;draw()}
+else if(d.go){const b=cajas[d.go];est=b.e;sel=b.c+','+b.f;if(d.k)open.add(d.go+':'+d.k);$('q').value='';draw();$('panel').scrollIntoView()}
+else if(d.baja&&ready){if(arm!='b'+d.baja){arm='b'+d.baja;return panel()}arm='';baja(d.baja,true)}
+else if(d.rest&&ready)baja(d.rest)
+else if(d.see){const[id,i,j,n]=d.see.split(':');ver(cajas[id].k[i].x[j].s[n])}
+else if(d.qs&&ready){if(arm!='s'+d.qs){arm='s'+d.qs;return panel()}arm='';const[id,i,j,n]=d.qs.split(':'),b=copy(id),[a]=b.k[i].x[j].s.splice(n,1);save(id,b,true);if(a.id.startsWith('idb:'))idb('readwrite',s=>s.delete(a.id)).catch(()=>{});else if(assets)assets.delete(a.id).catch(()=>{})}
+else if(d.ren){ren=d.ren;panel()}
+else if(d.pos&&ready)mover(d.ref,d.pos=='fin')
+else if(d.loan){loan=d.loan;panel()}
+else if(d.back&&ready)lend(d.back)
+else if(d.del&&ready){if(arm!=d.del){arm=d.del;return panel()}arm='';const[id,i,j]=d.del.split(':');if(i==null)return save(id);const b=copy(id);if(j==null){b.k.splice(i,1);open.clear()}else b.k[i].x.splice(j,1);save(id,b)}});
+document.addEventListener('change',ev=>{const id=ev.target.dataset.move;if(!id||!ev.target.value)return;const b=copy(id);[b.e,b.c,b.f]=ev.target.value.split(',').map(Number);est=b.e;sel=b.c+','+b.f;save(id,b)});
+document.addEventListener('toggle',ev=>{const k=ev.target.dataset.key;if(k)ev.target.open?open.add(k):open.delete(k)},true);
+$('q').oninput=search;
+let logs={};
+const items=b=>{if(!b)return[];const a=b.t?[[b.t,b.n,'']]:[];b.k.forEach(k=>k.x.forEach(v=>v.el||a.push(['Expediente',nm(v),k.n+', '+(b.t||'Caja')+' '+b.n])));return a};
+async function registrar(old,nu){const A=items(old).map(x=>[x,code(old)]),B=items(nu).map(x=>[x,code(nu)]),ev=[];
+for(const[x,u]of B){const i=A.findIndex(([y])=>y.join('|')==x.join('|'));if(i<0)ev.push({a:'Ingreso',t:x[0],n:x[1],c:x[2],u});else A.splice(i,1)}
+for(const[x,u]of A)ev.push({a:'Eliminado',t:x[0],n:x[1],c:x[2],u});
+if(!ev.length)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),d={f:new Date().toISOString(),ev};logs[id]=d;dash();
+try{if(db)await db.doc('historial/'+id).set(d);else localStorage.setItem('bodega-log',JSON.stringify(logs))}catch(e){$('st').textContent='No se pudo guardar el historial del último cambio.'}}
+function stats(){const mov=Object.values(logs).sort((a,b)=>a.f.localeCompare(b.f)).flatMap(d=>d.ev.map(e=>({...e,f:new Date(d.f)})));
+const inv=list().flatMap(([,b])=>{const a=b.t?[{t:b.t,n:b.n,c:'',u:code(b),e:b.e,p:b.p,m:b}]:[];b.k.forEach(k=>k.x.forEach(v=>a.push({t:'Expediente',n:nm(v),c:(k.t&&k.t!='Carpeta'?k.t+' ':'')+k.n+', '+(b.t||'Caja')+' '+b.n,u:code(b),e:b.e,p:v.p,m:v})));return a});
+const ex=a=>a.filter(x=>x.t=='Expediente'&&!x.m?.el),meses={};
+ex(mov).forEach(m=>{const k=m.f.toLocaleDateString('en-CA').slice(0,7);meses[k]??=[0,0];meses[k][m.a=='Ingreso'?0:1]++});
+return{mov,inv,meses,kpi:[['Expedientes activos',ex(inv).length],['Ingresos registrados',ex(mov).filter(m=>m.a=='Ingreso').length],['Eliminados',ex(mov).filter(m=>m.a=='Eliminado').length],['En préstamo (incluye AZ y tomos)',inv.filter(x=>x.p).length]],est:E.map(e=>['Estante '+e,ex(inv).filter(x=>x.e==e).length])}}
+function dash(){const S=stats(),max=Math.max(1,...S.est.map(x=>x[1]));
+$('dash').innerHTML=`<div class="kp">${S.kpi.map(([t,v])=>`<div class="card"><b>${v}</b>${t}</div>`).join('')}</div><h3>Expedientes por estante</h3>${S.est.map(([t,v])=>`<div class="br"><span>${t}</span><span><i style="display:block;width:${v/max*100}%"></i></span><span>${v}</span></div>`).join('')}<h3>Movimientos por mes</h3>${Object.entries(S.meses).map(([m,[i,o]])=>`<p>${m}: ${i} ingresos, ${o} eliminados</p>`).join('')||'<p>Aún no hay movimientos registrados.</p>'}`}
+$('xl').onclick=async()=>{const m=$('xm');if(!ready||!window.ExcelJS){m.textContent='Excel aún no está disponible. Recarga la página.';return}
+const S=stats(),w=new ExcelJS.Workbook();
+const hoja=(n,cols,rows,anchos)=>{const h=w.addWorksheet(n);h.columns=anchos.map(width=>({width}));tabla(h,cols,rows);return h};
+function tabla(h,cols,rows){const r=h.addRow(cols);r.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF3F5A5C'}}});rows.forEach(x=>h.addRow(x))}
+const d=hoja('Dashboard',['Indicador','Total'],S.kpi,[34,16,16]);
+const barra=(col,ini,n)=>{if(n)d.addConditionalFormatting({ref:`${col}${ini}:${col}${ini+n-1}`,rules:[{type:'dataBar',priority:1,cfvo:[{type:'num',value:0},{type:'max'}],color:{argb:'FF5E8C8E'}}]})};
+d.addRow([]);let i=d.rowCount+2;tabla(d,['Estante','Expedientes'],S.est);barra('B',i,S.est.length);
+d.addRow([]);const M=Object.entries(S.meses).map(([k,v])=>[k,...v]);i=d.rowCount+2;tabla(d,['Mes','Ingresos','Eliminados'],M);barra('B',i,M.length);barra('C',i,M.length);
+hoja('Inventario',['Tipo','Nombre','Contenedor','Ubicación','Estado','Dependencia','Solicitante','Documento','Contacto','Fecha préstamo','Fecha inicio','Fecha final','Folios','Soportes PDF'],S.inv.map(x=>[x.t,x.n,x.c,x.u,x.m?.el?'Soporte físico eliminado':x.p?'En préstamo':'Archivado',x.p?.dep,x.p?.nom,x.p?.doc,x.p?.tel,x.p?.f,x.m?.fi,x.m?.ff,x.m?.fo,x.m?.s?.length]),[12,28,28,12,14,20,24,16,20,16,14,14,10,14]);
+hoja('Contenedores',['Tipo','Nombre','Caja / unidad','Ubicación','Fecha inicio','Fecha final','Folios'],list().flatMap(([,b])=>{const T=b.t||'Caja';return[[T,b.n,'',code(b),b.fi,b.ff,b.fo],...(b.t?[]:b.k.map(k=>[k.t||'Carpeta',k.n,T+' '+b.n,code(b),k.fi,k.ff,k.fo]))]}),[12,28,28,12,14,14,10]);
+hoja('Movimientos',['Fecha','Acción','Tipo','Nombre','Contenedor','Ubicación'],S.mov.map(x=>[x.f.toLocaleString('es-CO'),x.a,x.t,x.n,x.c,x.u]),[22,12,12,28,28,12]);
+try{const data=new Blob([await w.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename='inventario-bodega.xlsx';
+const dl=window.claude?await window.claude.use('downloads'):null;
+if(dl)await dl.save({filename,data});else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}else{m.textContent='La descarga no está disponible en esta vista.';return}
+m.textContent=''}catch(e){m.textContent='No se descargó el archivo. Intenta de nuevo.'}};
+$('im').onchange=async ev=>{const file=ev.target.files[0],m=$('xm');ev.target.value='';if(!file)return;
+if(!ready||!window.ExcelJS){m.textContent='Excel aún no está disponible. Recarga la página.';return}
+try{const w=new ExcelJS.Workbook();await w.xlsx.load(await file.arrayBuffer());const h=w.getWorksheet('Inventario')||w.worksheets[0];
+const limpio=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(),col={};
+h.getRow(1).eachCell((c,i)=>col[limpio(c.text)]=i);
+if(!col.tipo||!col.nombre||!col.ubicacion){m.textContent='Faltan las columnas Tipo, Nombre y Ubicación en la primera fila.';return}
+const nuevo={},malas=[];let n=0,rep=0;const todo=()=>({...cajas,...nuevo});
+h.eachRow((row,num)=>{if(num==1)return;
+const g=k=>{if(!col[k])return'';const c=row.getCell(col[k]);return c.value instanceof Date?c.value.toISOString().slice(0,10):String(c.text??'').trim()};
+const tipo={expediente:'Expediente',az:'AZ','a-z':'AZ',tomo:'Tomo'}[limpio(g('tipo'))],nom=g('nombre'),u=/^E(\d+)-C(\d+)-F(\d+)$/i.exec(g('ubicacion'));
+if(!tipo||!nom||!u)return malas.push(num);
+const[e,c,f]=u.slice(1).map(Number);if(!E.includes(e)||c<1||c>dim(e)[0]||f<1||f>dim(e)[1])return malas.push(num);
+let ut=tipo,un=nom,kn='Documentos',kt;
+if(tipo=='Expediente'){const x=/^(.*), (Caja|AZ|Tomo) (.+)$/.exec(g('contenedor'));if(!x)return malas.push(num);[,kn,ut,un]=x;
+const y=ut=='Caja'&&/^(AZ|Tomo) (.+)$/.exec(kn);if(y)[,kt,kn]=y}
+let id=Object.entries(todo()).find(([,b])=>b.e==e&&b.c==c&&b.f==f&&(b.t||'Caja')==ut&&b.n==un)?.[0];
+let b;if(id)b=nuevo[id]||copy(id);else{id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);b={e,c,f,n:un,k:[]};if(ut!='Caja'){b.t=ut;b.k=[{n:'Documentos',x:[]}]}}
+const pr=limpio(g('estado'))=='en prestamo'?{dep:g('dependencia'),nom:g('solicitante'),doc:g('documento'),tel:g('contacto'),f:g('fecha prestamo')}:null;
+if(tipo=='Expediente'){let k=b.k.find(k=>k.n==kn&&(k.t||'Carpeta')==(kt||'Carpeta'))||(b.t&&b.k.find(k=>k.n==kn));
+if(!k){k={n:kn,x:[]};if(kt)k.t=kt;b.k.push(k)}
+if(k.x.some(v=>nm(v)==nom))return rep++;k.x.push({n:nom,...(limpio(g('estado'))=='soporte fisico eliminado'&&{el:'(importado)'}),...(pr&&{p:pr}),fi:g('fecha inicio'),ff:g('fecha final'),fo:g('folios')})}
+else{if(todo()[id])return rep++;if(pr)b.p=pr;Object.assign(b,{fi:g('fecha inicio'),ff:g('fecha final'),fo:g('folios')})}
+nuevo[id]=b;n++});
+m.textContent='Importando…';for(const[id,b]of Object.entries(nuevo))await save(id,b);
+m.textContent=`${n} registros importados, ${rep} repetidos omitidos.`+(malas.length?` Filas con datos incompletos o no válidos: ${malas.slice(0,15).join(', ')}${malas.length>15?'…':''}.`:'')}
+catch(e){m.textContent='No se pudo leer el archivo. Verifica que sea un .xlsx.'}};
+(async()=>{vista(location.hash=='#consulta');draw();if(await SB.entrar()!='editor')return location.replace('consulta.html');db=SB.db;assets=SB.assets;
+
+if(db)db.collection('historial').onSnapshot(s=>{logs={};s.docs.forEach(d=>logs[d.id]=d.data());dash()},()=>{});
+if(db)db.collection('cajas').onSnapshot(s=>{cajas={};s.docs.forEach(d=>cajas[d.id]=d.data());ready=true;
+const a=document.activeElement;if(a&&a.matches('#panel input'))racks();else draw()},()=>{$('st').textContent='No se pudo leer el inventario. Recarga la página.'});
+else{try{cajas=JSON.parse(localStorage.getItem('bodega'))||{}}catch(e){}try{logs=JSON.parse(localStorage.getItem('bodega-log'))||{}}catch(e){}ready=true;draw()}})();
+</script></body></html>
